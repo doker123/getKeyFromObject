@@ -1,71 +1,32 @@
 
 export function getKeys(obj) {
   const allKeys = [];
-  for (let i = 0; i < Object.keys(obj).length; i++) {
-    const key = Object.keys(obj)[i];
+  const keys = Object.keys(obj);
+  for (const key of keys) {
+    if (key === 'id') continue;
+
     const value = obj[key];
+    if (isEmpty(value)) continue;
 
-    if (key !== 'id') {
-      const emptyCheck1 = isEmpty(value);
-      if (emptyCheck1 === true) {
-
-        continue;
+    if (value && typeof value === 'object' && !Array.isArray(value)) {
+      const nestedKeys = getKeys(value);
+      for (const nestedKey of nestedKeys) {
+        allKeys.push(`${key}.${nestedKey}`);
       }
-
-      const isObj = typeof value === 'object';
-      const isArr = Array.isArray(value);
-      const notNull = value !== null;
-
-      if (isObj && notNull && !isArr) {
-        
-        const nestedResult = getKeys(value);
-        for (let j = 0; j < nestedResult.length; j++) {
-          const nestedKey = nestedResult[j];
-
-          
-          const combinedKey = key + '.' + nestedKey;
-
-          
-          allKeys.push(combinedKey);
-        }
-      } else {
-        
-        allKeys.push(key);
-      }
+    } else {
+      allKeys.push(key);
     }
   }
-
-  
   return allKeys;
 }
 
 function isEmpty(val) {
+  if (val == null) return true;
+  if (typeof val === 'string') return val.trim() === '';
+  if (Array.isArray(val)) return val.length === 0;
 
-  const checkNull = val == null;
-  if (checkNull === true) {
-    return true;
-  }
-
-  // Проверка на пустую строку
-  if (typeof val === 'string') {
-    const trimmed = val.trim();
-    if (trimmed === '') {
-      return true;
-    }
-  }
-
-  if (Array.isArray(val)) {
-    if (val.length === 0) {
-      return true;
-    }
-  }
-
-  const isObjectType = typeof val === 'object' && val !== null;
-  if (isObjectType) {
-    const keysCount = Object.keys(val).length;
-    if (keysCount === 0) {
-      return true;
-    }
+  if (typeof val === 'object') {
+    return Object.keys(val).length === 0;
   }
   return false;
 }
